@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Financial Dashboard</h2><p class="ui message">Totals reflect only <strong>confirmed bank imports</strong>. They do not include manually entered legacy expenses. Transfers and loan principal are not counted as personal spending.</p>
+<div class="ui four statistics">
+<div class="statistic"><div class="value">₹{{ summary.total_credit }}</div><div class="label">Bank credits</div></div>
+<div class="statistic"><div class="value">₹{{ summary.total_debit }}</div><div class="label">Bank debits</div></div>
+<div class="statistic"><div class="value">₹{{ summary.classified_expenses }}</div><div class="label">Classified expenses</div></div>
+<div class="statistic"><div class="value">{{ summary.unclassified }}</div><div class="label">Unclassified</div></div></div>
+<h3>Spending by category</h3>
+<table class="ui celled table"><thead><tr><th>Category</th><th>Expense amount</th></tr></thead><tbody>
+{% for category, amount in category_totals|dictsort %}<tr><td>{{ category }}</td><td>₹{{ amount }}</td></tr>{% else %}<tr><td colspan="2">No classified expenses</td></tr>{% endfor %}</tbody></table>
+<h3>Budget limits</h3><form class="ui form" method="post" action="{{ url_for('set_budget') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="three fields"><div class="field"><label>Expense category</label><select name="category">{% for category in ['Food','Groceries','Transport','Shopping','Entertainment','Education','Healthcare','Housing','Utilities','Technology','Travel','Fees','Other Expenses'] %}<option>{{ category }}</option>{% endfor %}</select></div>
+<div class="field"><label>Monthly limit (₹)</label><input name="amount" type="number" step="0.01" min="0.01" required></div><div class="field"><label>&nbsp;</label><button class="ui blue button" type="submit">Save budget</button></div></div></form>
+<table class="ui celled table"><thead><tr><th>Category</th><th>Limit</th><th>Used this month</th><th>Remaining</th></tr></thead><tbody>
+{% for b in budgets %}<tr><td>{{ b.category }}</td><td>₹{{ b.limit }}</td><td>₹{{ b.used }}</td><td>₹{{ b.remaining }}</td></tr>{% else %}<tr><td colspan="4">No budgets set</td></tr>{% endfor %}</tbody></table>
+<p><b>Simple 30-day pace estimate:</b> ₹{{ monthly_forecast }} (based on spending recorded so far this calendar month, not a predictive model).</p>
+<h3>Possible recurring merchants</h3><p>{% if recurring %}{{ recurring|join(', ') }}{% else %}Not enough months of data.{% endif %}</p>
+<h3>Unusually large expenses (heuristic only)</h3><div class="ui list">{% for tx in anomalies %}<div class="item">{{ tx.date }} — {{ tx.description }} — ₹{{ tx.amount }}</div>{% else %}<div class="item">None detected</div>{% endfor %}</div>
+<h3>Recent transactions</h3><table class="ui celled table"><thead><tr><th>Date</th><th>Description</th><th>Direction</th><th>Amount</th><th>Category</th></tr></thead><tbody>
+{% for tx in recent %}<tr><td>{{ tx.date }}</td><td>{{ tx.description }}</td><td>{{ tx.direction }}</td><td>₹{{ tx.amount }}</td><td>{{ tx.category }}</td></tr>{% else %}<tr><td colspan="5">Import a bank statement to begin</td></tr>{% endfor %}</tbody></table>
+{% endblock %}
