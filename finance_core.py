@@ -18,6 +18,9 @@ from pathlib import Path
 CENT = Decimal("0.01")
 MAX_ROWS = 10000
 CATEGORY_TYPE = {
+    "Subscriptions": "expense", "Gifts & Donations": "expense",
+    "Household": "expense", "Pets": "expense", "Fitness": "expense",
+    "Insurance": "expense", "Home Maintenance": "expense",
     "Food": "expense", "Groceries": "expense", "Transport": "expense",
     "Shopping": "expense", "Entertainment": "expense",
     "Education": "expense", "Healthcare": "expense",
@@ -142,7 +145,11 @@ def normalize_row(raw):
     amount = abs(amount)
     balance = money(get("balance"))
     reference = str(get("reference") or "").strip()[:120]
-    return {"date": date, "description": description[:500],
+    category = str(raw.get("category") or "").strip()
+    category = {"Transportation": "Transport", "Food & Dining": "Food",
+                "Bills & Utilities": "Utilities"}.get(category, category)
+    supplied = category if raw.get("_expense_export") is True and direction == "DEBIT" and CATEGORY_TYPE.get(category) == "expense" else None
+    return {"source_category": supplied, "date": date, "description": description[:500],
             "amount": str(amount), "direction": direction,
             "balance": str(balance) if balance is not None else None,
             "reference": reference}
@@ -233,9 +240,21 @@ def read_transactions(filename, contents, password=None):
             data = json.loads(contents.decode("utf-8-sig"))
         except (ValueError, UnicodeDecodeError):
             raise ImportErrorDetail("Invalid JSON")
-        rows = data.get("transactions") if isinstance(data, dict) else data
+        if isinstance(data, dict) and str(data.get("currency", "INR")).upper() != "INR":
+            raise ImportErrorDetail("Only INR imports are currently supported")
+        if isinstance(data, dict) and "transactions" not in data and isinstance(data.get("expenses"), list):
+            rows = []
+            for item in data["expenses"]:
+                if isinstance(item, dict):
+                    item = dict(item)
+                    if not any(k in item for k in ("type", "direction", "debit", "credit")):
+                        item["type"] = "expense"
+                    item["_expense_export"] = True
+                rows.append(item)
+        else:
+            rows = data.get("transactions") if isinstance(data, dict) else data
         if not isinstance(rows, list):
-            raise ImportErrorDetail("JSON must be a list or have a transactions list")
+            raise ImportErrorDetail("JSON must be a list or contain a transactions or expenses list")
     elif suffix == ".xlsx":
         try:
             import openpyxl
