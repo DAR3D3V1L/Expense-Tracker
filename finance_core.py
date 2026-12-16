@@ -322,3 +322,32 @@ def report(rows):
             "classified_expenses": str(expenses.quantize(CENT)),
             "unclassified": sum(r["transaction_type"] == "unknown" for r in rows),
             "count": len(rows)}
+
+
+def reconcile_balances(rows):
+    """Check adjacent ledger balances when a consecutive account export has balances.
+
+    Skipped rows, multi-account statements and bank-specific balance semantics
+    can make a mismatch inconclusive; these are review warnings, not corrections.
+    Both chronological and reverse chronological file ordering are supported.
+    """
+    if len(rows) < 2:
+        return {"checked": 0, "mismatches": []}
+    ascending = rows[0]["date"] <= rows[-1]["date"]
+    checked, mismatches = 0, []
+    for index in range(1, len(rows)):
+        previous, current = rows[index - 1], rows[index]
+        if previous.get("balance") is None or current.get("balance") is None:
+            continue
+        prev_balance = Decimal(previous["balance"])
+        curr_balance = Decimal(current["balance"])
+        transaction = current if ascending else previous
+        movement = Decimal(transaction["amount"])
+        if transaction["direction"] == "DEBIT":
+            movement = -movement
+        observed = curr_balance - prev_balance
+        expected = movement if ascending else -movement
+        checked += 1
+        if abs(observed - expected) > CENT:
+            mismatches.append(index + 1)
+    return {"checked": checked, "mismatches": mismatches}
