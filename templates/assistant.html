@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Financial Assistant</h2>
+<p class="ui info message">Answers are calculated from your own confirmed transactions, not guessed by AI. Questions currently supported: debit total, credit total, food spending, expenses.</p>
+<form method="post" class="ui form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label>Your question</label><input name="question" maxlength="300" value="{{ question or '' }}" required placeholder="How much did I spend on food?"></div>
+<button class="ui primary button" type="submit">Ask</button></form>
+{% if answer %}<div class="ui positive message"><p>{{ answer }}</p></div>{% endif %}
+{% endblock %}
