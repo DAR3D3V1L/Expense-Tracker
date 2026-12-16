@@ -255,6 +255,8 @@ def imports():
             seen_in_batch.add(fingerprint)
             category, tx_type, confidence, source = smart_classify(
                 row["description"], row["direction"], corrections, examples)
+            if row.get("source_category"):
+                category, tx_type, confidence, source = row["source_category"], "expense", 1.0, "imported_category"
             db.session.add(BankTransaction(
                 user_id=current_user.id, batch_id=batch.id,
                 account_label=account_label, fingerprint=fingerprint,
