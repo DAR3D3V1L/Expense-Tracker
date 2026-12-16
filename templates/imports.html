@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="ui header">Import financial transactions</h2>
+<p>Uploads are staged for review before they appear in your dashboard. No uploaded document or PDF password is stored.</p>
+<form class="ui form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field"><label>Bank/account label (use a nickname, not your account number)</label><input name="account_label" maxlength="100" required placeholder="PNB savings"></div>
+  <div class="field"><label>File (CSV, JSON, TXT, XLSX or text PDF; max 10 MB)</label><input type="file" name="file" accept=".csv,.json,.txt,.xlsx,.pdf" required></div>
+  <div class="field"><label>PDF password (optional, never saved)</label><input type="password" name="pdf_password" autocomplete="off"></div>
+  <button class="ui primary button" type="submit">Extract and review</button>
+</form>
+<div class="ui warning message"><strong>Important:</strong> Bank statement formats vary. Current PDF support accepts only selectable-text, pipe-delimited table rows. For other layouts, export a CSV first. Credits are not assumed income, and transfers are not automatically expenses.</div>
+<h3>Previous imports</h3>
+<table class="ui celled table"><thead><tr><th>File</th><th>Account</th><th>Date</th><th>Status</th><th>Review</th></tr></thead><tbody>
+{% for batch in batches %}<tr><td>{{ batch.filename }}</td><td>{{ batch.account_label }}</td><td>{{ batch.created_at.strftime('%Y-%m-%d') }}</td><td>{{ batch.status }}</td><td><a href="{{ url_for('view_batch', batch_id=batch.id) }}">Open</a></td></tr>{% else %}
+<tr><td colspan="5">No imports yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}
