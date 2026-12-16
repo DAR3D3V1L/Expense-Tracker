@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review: {{ batch.filename }}</h2>
+<div class="ui info message">Account: {{ batch.account_label }} • Status: {{ batch.status }}. Verify every amount and category before confirming. Unknowns are excluded from estimated expenses.</div>
+<div class="ui four statistics">
+  <div class="statistic"><div class="value">₹{{ summary.total_debit }}</div><div class="label">Debited</div></div>
+  <div class="statistic"><div class="value">₹{{ summary.total_credit }}</div><div class="label">Credited</div></div>
+  <div class="statistic"><div class="value">₹{{ summary.classified_expenses }}</div><div class="label">Classified expenses</div></div>
+  <div class="statistic"><div class="value">{{ summary.unclassified }}</div><div class="label">Needs review</div></div>
+</div>
+{% if batch.status == "pending" %}
+<div style="margin: 20px 0">
+<form method="post" action="{{ url_for('confirm_batch', batch_id=batch.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ui green button" type="submit">Confirm import</button></form>
+<form method="post" action="{{ url_for('discard_batch', batch_id=batch.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ui red button" type="submit">Discard import</button></form></div>
+{% endif %}
+<div style="overflow:auto"><table class="ui celled compact table"><thead><tr>
+<th>Date</th><th>Description</th><th>Debit/Credit</th><th>Amount</th><th>Category</th><th>Classification</th><th>Correction</th>
+</tr></thead><tbody>
+{% for row in rows %}
+<tr {% if row.transaction_type == 'unknown' %}class="warning"{% endif %}>
+<td>{{ row.date }}</td><td>{{ row.description }}</td><td>{{ row.direction }}</td>
+<td>₹{{ row.amount }}</td><td>{{ row.category }}</td><td>{{ row.classification_source }} ({{ '%.0f'|format(row.confidence*100) }}%)</td>
+<td><form method="post" action="{{ url_for('correct_transaction', transaction_id=row.id) }}" class="ui mini form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="category" aria-label="Category">{% for category in categories %}<option value="{{ category }}" {% if category==row.category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+<label><input type="checkbox" name="remember" value="yes"> Remember merchant for future imports</label>
+<button class="ui mini blue button" type="submit">Save</button></form></td>
+</tr>{% else %}<tr><td colspan="7">No new transactions; these may already have been imported.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
