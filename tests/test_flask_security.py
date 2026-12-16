@@ -2,10 +2,10 @@ import os
 import pytest
 
 
-@pytest.fixture()
-def client(tmp_path):
+@pytest.fixture(scope="module")
+def client(tmp_path_factory):
     # These environment variables must be set before importing app.
-    os.environ["DATABASE_URL"] = "sqlite:///" + str(tmp_path / "test.db")
+    os.environ["DATABASE_URL"] = "sqlite:///" + str(tmp_path_factory.mktemp("db") / "test.db")
     os.environ["SECRET_KEY"] = "only-for-testing"
     from app import app, db
     app.config.update(TESTING=True, WTF_CSRF_ENABLED=False)
