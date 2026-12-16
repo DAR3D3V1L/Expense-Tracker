@@ -60,7 +60,7 @@ def test_duplicates_stable_and_exact_totals():
 
 def test_correction_scoped_and_retrieval_only_when_safe(monkeypatch):
     monkeypatch.delenv("AI_CLOUD_ENABLED", raising=False)
-    key = "upi aryan"
+    key = "aryan"
     category, kind, _, source = smart_classify(
         "UPI/ARYAN", "DEBIT", {key: "Transfer"})
     assert (category, kind, source) == ("Transfer", "transfer", "user_rule")
