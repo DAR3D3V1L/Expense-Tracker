@@ -1,0 +1,19 @@
+# Local financial data and authentication secrets must not be committed.
+.env
+.env.*
+!.env.example
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+*.pdf
+*.xlsx
+*.csv
+*.log
