@@ -175,7 +175,11 @@ def _text_rows(text):
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
         raise ImportErrorDetail("Empty text file")
-    if any(sep in lines[0] for sep in (",", "\t", ";", "|")):
+    if any(sep in lines[0] for sep in (",", "\t", ";")):
+        return _csv_rows(text)
+    # A pipe-delimited file with an actual header can be parsed as a table.
+    # Without a header, parse each row by fixed positional columns.
+    if "|" in lines[0] and not re.match(r"^\\d{4}-\\d{2}-\\d{2}\\s*\\|", lines[0]):
         return _csv_rows(text)
     # Strict format: YYYY-MM-DD | narration | debit | credit [| balance].
     rows = []
