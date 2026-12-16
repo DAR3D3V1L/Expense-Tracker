@@ -1,24 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.js"></script>
-</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.css"></head>
 <body>
-    <div class="ui menu">
-        <a class="item" href="{{ url_for('index') }}">Home</a>
-        {% if current_user.is_authenticated %}
-            <a class="item" href="{{ url_for('logout') }}">Logout</a>
-        {% else %}
-            <a class="item" href="{{ url_for('login') }}">Login</a>
-            <a class="item" href="{{ url_for('register') }}">Register</a>
-        {% endif %}
-    </div>
-    <div class="ui container" style="margin-top: 50px;">
-        {% block content %}{% endblock %}
-    </div>
-</body>
-</html>
+<nav class="ui stackable menu">
+<a class="item" href="{{ url_for('index') }}">Expenses</a>
+{% if current_user.is_authenticated %}
+<a class="item" href="{{ url_for('imports') }}">Import statements</a>
+<a class="item" href="{{ url_for('dashboard') }}">Financial dashboard</a>
+<a class="item" href="{{ url_for('assistant') }}">Assistant</a>
+<div class="right menu"><div class="item">{{ current_user.username }}</div>
+<div class="item"><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ui basic button" type="submit">Logout</button></form></div></div>
+{% else %}
+<a class="item" href="{{ url_for('login') }}">Login</a><a class="item" href="{{ url_for('register') }}">Register</a>
+{% endif %}
+</nav>
+<main class="ui container" style="margin:2.5em auto 4em">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="ui {{ category }} message">{{ message }}</div>
+{% endfor %}{% endwith %}
+{% block content %}{% endblock %}</main></body></html>
