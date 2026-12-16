@@ -21,7 +21,7 @@ from wtforms import PasswordField, StringField, SubmitField
 from wtforms.validators import EqualTo, InputRequired, Length
 
 from finance_core import (CATEGORY_TYPE, ImportErrorDetail, enrich, merchant_key,
-                          money, read_transactions, report)
+                          money, read_transactions, report, reconcile_balances)
 from finance_rag import smart_classify
 
 app = Flask(__name__)
@@ -233,6 +233,7 @@ def imports():
         except ImportErrorDetail as exc:
             flash(str(exc), "negative")
             return redirect(url_for("imports"))
+        balance_check = reconcile_balances(rows)
         # A digest does not store the raw financial document or its password.
         digest = hashlib.sha256(content).hexdigest()
         batch = ImportBatch(user_id=current_user.id,
@@ -265,7 +266,10 @@ def imports():
                 classification_source=source))
         db.session.commit()
         flash(f"Staged {len(seen_in_batch)} rows; {duplicates} duplicates and "
-              f"{len(errors)} invalid rows skipped. Review before confirming.", "info")
+              f"{len(errors)} invalid rows skipped. Balance checks: "
+              f"{balance_check['checked']} adjacent entries checked, "
+              f"{len(balance_check['mismatches'])} possible mismatches. "
+              "Review before confirming.", "info")
         return redirect(url_for("view_batch", batch_id=batch.id))
     batches = ImportBatch.query.filter_by(user_id=current_user.id).order_by(
         ImportBatch.created_at.desc()).limit(30).all()
