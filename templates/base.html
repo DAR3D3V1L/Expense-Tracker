@@ -1,24 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>{% block title %}Overview{% endblock %} · Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-    <div class="ui menu">
-        <a class="item" href="{{ url_for('index') }}">Home</a>
-        {% if current_user.is_authenticated %}
-            <a class="item" href="{{ url_for('logout') }}">Logout</a>
-        {% else %}
-            <a class="item" href="{{ url_for('login') }}">Login</a>
-            <a class="item" href="{{ url_for('register') }}">Register</a>
-        {% endif %}
-    </div>
-    <div class="ui container" style="margin-top: 50px;">
+<a class="skip-link" href="#main">Skip to content</a>
+{% macro category_icon(name) -%}
+{% set color, icon = categories.get(name, categories['Miscellaneous']) %}
+<span class="category-avatar" style="--category-color:{{ color }}" aria-hidden="true">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <use href="{{ url_for('static', filename='categories.svg') }}#{{ icon }}"></use>
+    </svg>
+</span>
+{%- endmacro %}
+{% macro brand() %}
+<a class="brand" href="{{ url_for('index') if current_user.is_authenticated else url_for('login') }}">
+    <span class="brand-mark" aria-hidden="true">₹</span>
+    <span>Expense Tracker</span>
+</a>
+{% endmacro %}
+{% macro messages() %}
+{% for kind, message in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ kind }}" role="status">{{ message }}</div>
+{% endfor %}
+{% endmacro %}
+{% if current_user.is_authenticated %}
+<div class="layout">
+    <header class="site-header"><div class="header-inner">
+        {{ brand() }}
+        <nav aria-label="Main navigation" class="navigation">
+            <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if request.endpoint == 'index' }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+                Overview
+            </a>
+            <a href="{{ url_for('expenses') }}" class="nav-link {{ 'active' if request.endpoint in ['expenses', 'update', 'add_expense'] }}" {% if request.endpoint == 'expenses' %}aria-current="page"{% endif %}>
+                All expenses
+            </a>
+        </nav>
+        <div class="profile">
+            <span class="avatar">{{ current_user.username[:1]|upper }}</span>
+            <span class="profile-name">{{ current_user.username }}</span>
+            <form action="{{ url_for('logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout" title="Sign out" aria-label="Sign out" type="submit">Sign out</button>
+            </form>
+        </div>
+    </div></header>
+    <main id="main" class="main">
+        {{ messages() }}
         {% block content %}{% endblock %}
-    </div>
+    </main>
+</div>
+{% else %}
+<main id="main" class="auth-layout">
+    <section class="auth-main">
+        <div class="auth-box">
+            {{ brand() }}
+            {{ messages() }}
+            {% block auth %}{% endblock %}
+        </div>
+    </section>
+</main>
+{% endif %}
 </body>
 </html>

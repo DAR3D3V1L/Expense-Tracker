@@ -1,71 +1,83 @@
 {% extends "base.html" %}
-
+{% block title %}Overview{% endblock %}
 {% block content %}
-<div class="ui container" style="margin-top: 50px;">
-    <h1 class="ui center aligned header">Welcome to Expense Tracker</h1>
-    <form class="ui form" action="/expense" method="post">
-        <div class="field">
-            <label for="description">Description:</label>
-            <input type="text" id="description" name="description" required>
-        </div>
-        <div class="field">
-            <label for="amount">Amount:</label>
-            <input type="number" id="amount" name="amount" step="0.01" required>
-        </div>
-        <div class="field">
-            <label for="category">Category:</label>
-            <select id="category" name="category" required>
-                <option value="Food">Food</option>
-                <option value="Transport">Transport</option>
-                <option value="Entertainment">Entertainment</option>
-                <option value="Utilities">Utilities</option>
-                <option value="Housing">Housing</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="Education">Education</option>
-                <option value="Personal Care">Personal Care</option>
-                <option value="Clothing">Clothing</option>
-                <option value="Travel">Travel</option>
-                <option value="Gifts and Donations">Gifts and Donations</option>
-                <option value="Miscellaneous">Miscellaneous</option>
-                <option value="Savings and Investments">Savings and Investments</option>
-            </select>
-        </div>
-        <button class="ui blue button" type="submit" style="margin-top:10px">Add Expense</button>
-    </form>
-    <p class="ui big header" style="margin-top: 30px;">Your Expenses</p>
-    {% if exp|length == 0 %}
-    <div class="ui message">
-        No Expenses Found. Create your First Expense Now :)
-    </div>
-    {% else %}
-        <table class="ui celled table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Description</th>
-                    <th>Amount</th>
-                    <th>Category</th>
-                    <th>Created At</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for i in exp %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ i.description }}</td>
-                    <td>₹{{ i.amount }}</td>
+<header class="page-heading">
+    <div>
+        <h1>Overview</h1>
 
-                    <td>{{ i.category }}</td>
-                    <td>{{ i.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                    <td>
-                        <a class="ui blue button" href="/update/{{ i.id }}">Update</a>
-                        <a class="ui red button" href="/delete/{{ i.id }}">Delete</a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% endif %}
-</div>
+    </div>
+    <div class="heading-actions">
+        <form method="get" class="month-form">
+            <label class="sr-only" for="month">Dashboard month</label>
+            <input type="month" id="month" name="month" value="{{ month }}" required data-auto-submit>
+            <button class="button secondary no-js" type="submit">Apply</button>
+        </form>
+        <a class="button primary" href="{{ url_for('add_expense') }}"><span aria-hidden="true">+</span> Add expense</a>
+    </div>
+</header>
+<section class="metrics" aria-label="Summary for {{ month_label }}">
+    <article class="metric">
+        <div class="metric-label">Total spent</div>
+        <strong class="metric-value">{{ total|money }}</strong>
+        
+    </article>
+    <article class="metric">
+        <div class="metric-label">Transactions</div>
+        <strong class="metric-value">{{ count }}</strong>
+        
+    </article>
+    <article class="metric">
+        <div class="metric-label">Average expense</div>
+        <strong class="metric-value">{{ average|money }}</strong>
+        
+    </article>
+</section>
+<section class="charts" aria-label="Spending insights">
+    <article class="panel trend-panel">
+        <div class="panel-heading"><div><h2>Spending activity</h2><p class="muted">Totals by date range · {{ month_label }}</p></div></div>
+        {% if count %}
+        <div class="bar-chart" role="group" aria-label="Expense totals for seven-day intervals of the month">
+            {% for bar in bars %}
+            <div class="bar-item">
+                <span class="bar-amount">{{ bar.amount|money }}</span>
+                <div class="bar-track" title="{{ bar.label }}: {{ bar.amount|money }}">
+                    <div class="bar-fill" style="--bar-height: {{ bar.height }}%"></div>
+                </div>
+                <span class="bar-label">{{ bar.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-chart"><p>No spending recorded this month.</p></div>
+        {% endif %}
+    </article>
+    <article class="panel breakdown-panel">
+        <div class="panel-heading"><div><h2>Spending by category</h2></div></div>
+        {% if breakdown %}
+        <ul class="breakdown-list">
+            {% for item in breakdown %}
+            <li>
+                {{ category_icon(item.name) }}
+                <div class="category-detail">
+                    <div class="category-summary">
+                        <span>{{ item.name }}</span>
+                        <strong>{{ item.amount|money }}</strong>
+                    </div>
+                    <div class="category-share">
+                        <div class="category-track" aria-hidden="true"><span style="--category-color:{{ item.color }};--share:{{ item.percent }}%"></span></div>
+                        <span>{{ item.percent }}%</span>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-chart"><p>No spending recorded this month.</p></div>
+        {% endif %}
+    </article>
+</section>
+<section class="panel transactions-panel">
+    <div class="panel-heading"><div><h2>Recent expenses</h2><p class="muted">{{ month_label }}</p></div><a class="text-link" href="{{ url_for('expenses', month=month) }}">View all <span aria-hidden="true">→</span></a></div>
+    {% include "_table.html" %}
+</section>
 {% endblock %}
