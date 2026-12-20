@@ -11,7 +11,7 @@ A personal expense tracker built with Flask and SQLite. Record purchases in Indi
 Install Python 3.10 or newer and Git. In WSL, Linux, or macOS, run the following commands.
 
 ```bash
-git clone --branch feature/simple-flask-ui https://github.com/DAR3D3V1L/Expense-Tracker.git
+git clone https://github.com/DAR3D3V1L/Expense-Tracker.git
 cd Expense-Tracker
 python3 -m venv .venv
 source .venv/bin/activate
