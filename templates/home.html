@@ -61,7 +61,7 @@
             </div>
             <ul class="breakdown-list">
                 {% for item in breakdown %}
-                <li><span class="category-dot" style="--category-color:{{ item.color }}"></span><span class="category-name">{{ item.name }}</span><strong>{{ item.percent }}%</strong><span class="sr-only">, {{ item.amount|money }}</span></li>
+                <li>{{ category_icon(item.name) }}<span class="category-name">{{ item.name }}</span><strong>{{ item.percent }}%</strong><span class="sr-only">, {{ item.amount|money }}</span></li>
                 {% endfor %}
             </ul>
         </div>

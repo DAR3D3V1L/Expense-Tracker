@@ -111,3 +111,23 @@ def test_filters_and_exact_money(app):
     assert "₹0.20" in response.text
     assert client.get("/?month=bad").status_code == 400
     assert money(123456789) == "₹12,34,567.89"
+
+
+def test_category_icons_and_edit_selection(app):
+    from xml.etree import ElementTree
+    from app import CATEGORIES
+
+    client = app.test_client()
+    login(client, "alice")
+    sprite = ElementTree.fromstring(client.get("/static/categories.svg").data)
+    symbols = {node.attrib["id"] for node in sprite}
+    assert len(symbols) == len(CATEGORIES)
+    form = client.get("/expense").text
+    for category, (_, icon) in CATEGORIES.items():
+        assert icon in symbols
+        assert f'categories.svg#{icon}"' in form
+        assert f'name="category" value="{category}"' in form
+    entry(client, category="Transport")
+    assert 'value="Transport" required checked' in client.get("/update/1").text
+    assert "categories.svg#bus" in client.get("/expenses").text
+    assert "categories.svg#bus" in client.get("/").text

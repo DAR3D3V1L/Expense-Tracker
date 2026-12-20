@@ -9,10 +9,18 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="field"><label for="description">Description</label><input id="description" name="description" placeholder="e.g. Coffee, groceries, cab fare" maxlength="100" value="{{ values.get('description', '') }}" required autofocus></div>
         <div class="field"><label for="amount">Amount (INR)</label><div class="input-prefix"><span>₹</span><input id="amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" inputmode="decimal" placeholder="0.00" value="{{ values.get('amount', '') }}" required></div></div>
-        <div class="form-row">
-            <div class="field"><label for="category">Category</label><select name="category" id="category" required><option value="" disabled {{ 'selected' if not values.get('category') }}>Choose a category</option>{% for name in categories %}<option {{ 'selected' if name == values.get('category') }}>{{ name }}</option>{% endfor %}</select></div>
-            <div class="field"><label for="spent_on">Expense date</label><input id="spent_on" type="date" name="spent_on" max="{{ today() }}" value="{{ values.get('spent_on', today()) }}" required></div>
-        </div>
+        <fieldset class="picker">
+            <legend>Category</legend>
+            <div class="choices">
+            {% for name in categories %}
+                <label>
+                    <input type="radio" name="category" value="{{ name }}" required {{ 'checked' if name == values.get('category') }}>
+                    <span>{{ category_icon(name) }}{{ name }}</span>
+                </label>
+            {% endfor %}
+            </div>
+        </fieldset>
+        <div class="field"><label for="spent_on">Expense date</label><input id="spent_on" type="date" name="spent_on" max="{{ today() }}" value="{{ values.get('spent_on', today()) }}" required></div>
         <div class="form-actions"><a class="button secondary" href="{{ url_for('expenses') }}">Cancel</a><button class="button primary" type="submit">Save expense</button></div>
     </form>
 </section>

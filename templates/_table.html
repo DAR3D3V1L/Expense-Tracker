@@ -4,9 +4,9 @@
     <thead><tr><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="amount-cell">Amount</th><th scope="col" class="actions-cell"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
     {% for row in expenses %}
-    {% set color, initials = categories.get(row.category, ('#90989d', 'MI')) %}
+    {% set color, icon = categories.get(row.category, categories['Miscellaneous']) %}
     <tr>
-        <td class="description-cell"><span class="category-avatar" style="--category-color:{{ color }}" aria-hidden="true">{{ initials }}</span><strong>{{ row.description }}</strong></td>
+        <td class="description-cell">{{ category_icon(row.category) }}<strong>{{ row.description }}</strong></td>
         <td><span class="category-badge" style="--category-color:{{ color }}"><i></i>{{ row.category }}</span></td>
         <td class="date-cell">{{ row.spent_on.strftime('%d %b %Y') }}</td>
         <td class="amount-cell">{{ row.amount_cents|money }}</td>

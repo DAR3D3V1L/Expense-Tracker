@@ -25,18 +25,18 @@ csrf = CSRFProtect()
 
 # Shared by the form, table, and charts.
 CATEGORIES = {
-    "Food": ("#db854e", "FO"),
-    "Transport": ("#428b88", "TR"),
-    "Shopping": ("#8e77bd", "SH"),
-    "Housing": ("#839b56", "HO"),
-    "Utilities": ("#d6a844", "UT"),
-    "Entertainment": ("#d77e9e", "EN"),
-    "Healthcare": ("#6b92cf", "HE"),
-    "Education": ("#a58a6d", "ED"),
-    "Personal Care": ("#b184a8", "PC"),
-    "Travel": ("#4c98bf", "TV"),
-    "Gifts and Donations": ("#b76e61", "GD"),
-    "Miscellaneous": ("#90989d", "MI"),
+    "Food": ("#db854e", "utensils"),
+    "Transport": ("#428b88", "bus"),
+    "Shopping": ("#8e77bd", "shopping-bag"),
+    "Housing": ("#839b56", "house"),
+    "Utilities": ("#d6a844", "zap"),
+    "Entertainment": ("#d77e9e", "clapperboard"),
+    "Healthcare": ("#6b92cf", "heart-pulse"),
+    "Education": ("#a58a6d", "graduation-cap"),
+    "Personal Care": ("#b184a8", "sparkles"),
+    "Travel": ("#4c98bf", "plane"),
+    "Gifts and Donations": ("#b76e61", "gift"),
+    "Miscellaneous": ("#90989d", "shapes"),
 }
 
 
@@ -186,7 +186,7 @@ def register_routes(app):
         angle = 0.0
         gradient = []
         for category, amount in sorted(totals.items(), key=lambda item: -item[1]):
-            color = CATEGORIES.get(category, ("#90989d", "MI"))[0]
+            color = CATEGORIES.get(category, ("#90989d", "shapes"))[0]
             next_angle = angle + 100 * amount / total
             gradient.append(f"{color} {angle:.4f}% {next_angle:.4f}%")
             breakdown.append(dict(name=category, amount=amount, percent=round(100 * amount / total), color=color))

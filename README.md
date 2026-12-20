@@ -1,57 +1,68 @@
 # Expense Tracker
 
-A lightweight, responsive personal expense tracker built with Flask, SQLite,
-SQLAlchemy, Flask-Login and plain HTML/CSS/JavaScript. No AI services, API keys,
-frontend build tools, or external chart libraries are required.
+A personal expense tracker built with Flask and SQLite. Record purchases in Indian rupees, see how spending changes throughout the month, and find past expenses by name, category, or date.
 
-## Features
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Data and privacy](#data-and-privacy) · [Tests](#tests)
 
-- Register and sign in; each account sees only its own expenses.
-- Add, edit, and delete expenses with a date, INR amount, and category.
-- Dashboard with monthly totals, transaction count, average expense,
-  weekly spending bars, and a category breakdown.
-- Search, filter, and paginate expense history.
-- Responsive layouts for desktop and mobile. Amounts are stored in integer paise.
-- CSRF protection and hashed passwords.
+![November overview showing weekly spending, category shares and recent expenses](docs/screenshots/dashboard.png)
 
-## Run locally (WSL/Linux/macOS)
+## Quick start
 
-Requires Python 3.10+.
+Install Python 3.10 or newer and Git. In WSL, Linux, or macOS, run the following commands.
 
 ```bash
-git clone https://github.com/DAR3D3V1L/Expense-Tracker.git
+git clone --branch feature/simple-flask-ui https://github.com/DAR3D3V1L/Expense-Tracker.git
 cd Expense-Tracker
-git switch feature/simple-flask-ui
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:8000 and create an account.
+On Windows PowerShell, use `py -m venv .venv` and `.\.venv\Scripts\Activate.ps1` for the virtual environment steps.
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
-Alternatively use `flask --app app run --port 8000`.
+Open [localhost on port 8000](http://127.0.0.1:8000), select **Create an account**, and sign in. The app creates its database on first launch. A new account starts empty.
 
-## Data and configuration
+## Screenshots
 
-The application automatically creates `instance/tracker.db` and a local
-`instance/secret.key` on first run. Back up both files and do not commit them.
-This intentionally uses a new database rather than the original
-`instance/expenses.db`: old expense rows had no owner and cannot safely be
-assigned to an account automatically. Existing database files are left
-untouched; register again to use the new tracker. No old records are imported.
-The legacy database is already tracked in the original repository and is left
-unchanged. Never use that tracked file for real financial data; if it contains
-private data, review the repository history separately.
+These screenshots show fictional expenses. Click any image to view it at full size.
 
-For local use, the app binds to 127.0.0.1. To deploy publicly, configure a
-persistent `SECRET_KEY`, HTTPS, secure cookies, and a production WSGI server.
-An alternate SQLite database URI can be supplied via `TRACKER_DATABASE_URI`.
+### Record a purchase
 
-## Tests
+Enter a description and amount, choose one of 12 categories, then set the purchase date. Select **Save expense** to see the updated month. The same icons appear in the form, dashboard, and expense history.
+
+<table>
+<tr><th>Desktop</th><th>Mobile</th></tr>
+<tr>
+<td width="73%"><img src="docs/screenshots/add-expense.png" alt="Desktop expense form with Food selected among twelve illustrated categories"></td>
+<td width="27%"><img src="docs/screenshots/mobile.png" alt="Mobile expense form with a two-column category picker"></td>
+</tr>
+</table>
+
+### Review spending
+
+In **All expenses**, combine a search term with a category or month to see the total across all matching pages. Use **Edit** to correct an entry or **Delete** to remove it.
+
+![Expense history with search, category and month filters, filtered total and row actions](docs/screenshots/history.png)
+
+## Data and privacy
+
+- Each account has its own expense history. Amounts are stored as integer paise.
+- Back up `instance/tracker.db` and keep `instance/secret.key` private. Both are generated locally and ignored by Git.
+- The original repository tracks a separate `instance/expenses.db`. Its older entries have no account owner, so this version leaves them untouched. Create a new account when upgrading.
+- For a custom setup, set `TRACKER_DATABASE_URI` to a SQLAlchemy database URI and `SECRET_KEY` to a private, stable value. The included development server is intended for local use.
+
+## Development
+
+Flask serves Jinja templates and local CSS and JavaScript. Flask-SQLAlchemy handles storage, Flask-Login manages sessions, and Flask-WTF protects forms against CSRF. No frontend build step is required.
+
+Category names, colors, and icon IDs live in `CATEGORIES` in [app.py](app.py). The icon artwork is bundled in [categories.svg](static/categories.svg) from [Lucide](https://lucide.dev/) under the [included license](static/LUCIDE-LICENSE.txt).
+
+### Tests
+
+With the virtual environment active, run the test suite against an in-memory database.
 
 ```bash
-pip install pytest
+python -m pip install pytest
 python -m pytest -q
 ```
