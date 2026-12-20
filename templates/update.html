@@ -1,36 +1,19 @@
 {% extends "base.html" %}
-
+{% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="ui container" style="margin-top: 50px;">
-    <h1 class="ui center aligned header">Update Expense</h1>
-    <form class="ui form" action="" method="post">
-        <div class="field">
-            <label for="description">Description:</label>
-            <input type="text" id="description" name="description" value="{{ exp.description }}" required>
+<a href="{{ url_for('expenses') }}" class="back-link">← Back to expenses</a>
+<header class="page-heading"><div><h1>{{ title }}</h1><p class="muted">Record what you spent and how to categorize it.</p></div></header>
+<section class="panel form-panel">
+    {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="expense-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field"><label for="description">Description</label><input id="description" name="description" placeholder="e.g. Coffee, groceries, cab fare" maxlength="100" value="{{ values.get('description', '') }}" required autofocus></div>
+        <div class="field"><label for="amount">Amount (INR)</label><div class="input-prefix"><span>₹</span><input id="amount" name="amount" type="number" min="0.01" max="10000000" step="0.01" inputmode="decimal" placeholder="0.00" value="{{ values.get('amount', '') }}" required></div></div>
+        <div class="form-row">
+            <div class="field"><label for="category">Category</label><select name="category" id="category" required><option value="" disabled {{ 'selected' if not values.get('category') }}>Choose a category</option>{% for name in categories %}<option {{ 'selected' if name == values.get('category') }}>{{ name }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="spent_on">Expense date</label><input id="spent_on" type="date" name="spent_on" max="{{ today() }}" value="{{ values.get('spent_on', today()) }}" required></div>
         </div>
-        <div class="field">
-            <label for="amount">Amount:</label>
-            <input type="number" id="amount" name="amount" step="0.01" value="{{ exp.amount }}" required>
-        </div>
-        <div class="field">
-            <label for="category">Category:</label>
-            <select id="category" name="category" required>
-                <option value="Food" {% if exp.category == 'Food' %}selected{% endif %}>Food</option>
-                <option value="Transport" {% if exp.category == 'Transport' %}selected{% endif %}>Transport</option>
-                <option value="Entertainment" {% if exp.category == 'Entertainment' %}selected{% endif %}>Entertainment</option>
-                <option value="Utilities" {% if exp.category == 'Utilities' %}selected{% endif %}>Utilities</option>
-                <option value="Housing" {% if exp.category == 'Housing' %}selected{% endif %}>Housing</option>
-                <option value="Healthcare" {% if exp.category == 'Healthcare' %}selected{% endif %}>Healthcare</option>
-                <option value="Education" {% if exp.category == 'Education' %}selected{% endif %}>Education</option>
-                <option value="Personal Care" {% if exp.category == 'Personal Care' %}selected{% endif %}>Personal Care</option>
-                <option value="Clothing" {% if exp.category == 'Clothing' %}selected{% endif %}>Clothing</option>
-                <option value="Travel" {% if exp.category == 'Travel' %}selected{% endif %}>Travel</option>
-                <option value="Gifts and Donations" {% if exp.category == 'Gifts and Donations' %}selected{% endif %}>Gifts and Donations</option>
-                <option value="Miscellaneous" {% if exp.category == 'Miscellaneous' %}selected{% endif %}>Miscellaneous</option>
-                <option value="Savings and Investments" {% if exp.category == 'Savings and Investments' %}selected{% endif %}>Savings and Investments</option>
-            </select>
-        </div>
-        <button class="ui blue button" type="submit" style="margin-top:10px">Update Expense</button>
+        <div class="form-actions"><a class="button secondary" href="{{ url_for('expenses') }}">Cancel</a><button class="button primary" type="submit">Save expense</button></div>
     </form>
-</div>
+</section>
 {% endblock %}

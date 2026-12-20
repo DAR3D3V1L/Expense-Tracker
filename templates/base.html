@@ -1,24 +1,72 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Expense Tracker</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.5.0/dist/semantic.min.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>{% block title %}Overview{% endblock %} · Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-    <div class="ui menu">
-        <a class="item" href="{{ url_for('index') }}">Home</a>
-        {% if current_user.is_authenticated %}
-            <a class="item" href="{{ url_for('logout') }}">Logout</a>
-        {% else %}
-            <a class="item" href="{{ url_for('login') }}">Login</a>
-            <a class="item" href="{{ url_for('register') }}">Register</a>
-        {% endif %}
-    </div>
-    <div class="ui container" style="margin-top: 50px;">
+{% macro brand() %}
+<a class="brand" href="{{ url_for('index') if current_user.is_authenticated else url_for('login') }}">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>expense<span class="brand-accent">.</span><small>TRACKER</small></span>
+</a>
+{% endmacro %}
+{% macro messages() %}
+{% for kind, message in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ kind }}" role="status">{{ message }}</div>
+{% endfor %}
+{% endmacro %}
+{% if current_user.is_authenticated %}
+<div class="layout">
+    <aside class="sidebar">
+        {{ brand() }}
+        <nav aria-label="Main navigation" class="navigation">
+            <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if request.endpoint == 'index' }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
+                <span class="nav-icon grid-icon" aria-hidden="true"></span> Overview
+            </a>
+            <a href="{{ url_for('expenses') }}" class="nav-link {{ 'active' if request.endpoint in ['expenses', 'update'] }}" {% if request.endpoint == 'expenses' %}aria-current="page"{% endif %}>
+                <span class="nav-icon list-icon" aria-hidden="true"></span> All expenses
+            </a>
+            <a href="{{ url_for('add_expense') }}" class="nav-link {{ 'active' if request.endpoint == 'add_expense' }}" {% if request.endpoint == 'add_expense' %}aria-current="page"{% endif %}>
+                <span class="nav-icon plus-icon" aria-hidden="true"></span> Add expense
+            </a>
+        </nav>
+        <div class="profile">
+            <span class="avatar">{{ current_user.username[:1]|upper }}</span>
+            <div class="profile-name"><strong>{{ current_user.username }}</strong><small>Personal account</small></div>
+            <form action="{{ url_for('logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout" title="Sign out" aria-label="Sign out" type="submit">↗</button>
+            </form>
+        </div>
+    </aside>
+    <main id="main" class="main">
+        {{ messages() }}
         {% block content %}{% endblock %}
+    </main>
+</div>
+{% else %}
+<main class="auth-layout">
+    <div class="auth-side">
+        {{ brand() }}
+        <div class="auth-intro">
+            <span class="auth-line"></span>
+            <h1>Track your<br><em>expenses.</em></h1>
+            <p>Add, categorize, and review your spending in one place.</p>
+        </div>
+        <div class="auth-decoration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
+    <section class="auth-main">
+        <div class="auth-box">
+            {{ messages() }}
+            {% block auth %}{% endblock %}
+        </div>
+    </section>
+</main>
+{% endif %}
 </body>
 </html>
