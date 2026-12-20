@@ -1,13 +1,12 @@
 {% if expenses %}
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Expense table">
 <table class="expense-table">
-    <thead><tr><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="amount-cell">Amount</th><th scope="col" class="actions-cell"><span class="sr-only">Actions</span></th></tr></thead>
+    <thead><tr><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col" class="amount-cell">Amount</th><th scope="col" class="actions-cell">Actions</th></tr></thead>
     <tbody>
     {% for row in expenses %}
-    {% set color, icon = categories.get(row.category, categories['Miscellaneous']) %}
     <tr>
-        <td class="description-cell">{{ category_icon(row.category) }}<strong>{{ row.description }}</strong></td>
-        <td><span class="category-badge" style="--category-color:{{ color }}"><i></i>{{ row.category }}</span></td>
+        <td class="description-cell">{{ row.description }}</td>
+        <td><span class="category-cell">{{ category_icon(row.category) }}{{ row.category }}</span></td>
         <td class="date-cell">{{ row.spent_on.strftime('%d %b %Y') }}</td>
         <td class="amount-cell">{{ row.amount_cents|money }}</td>
         <td><div class="row-actions"><a href="{{ url_for('update', index=row.id) }}" class="small-action" aria-label="Edit {{ row.description }}">Edit</a>
@@ -23,7 +22,6 @@
 </div>
 {% else %}
 <div class="empty-state">
-    <span class="empty-icon" aria-hidden="true">≡</span>
     <h3>No expenses found</h3>
     <p>{{ "Try changing your filters." if search or category or (request.endpoint == 'expenses' and month) else "Add an expense to start tracking your spending." }}</p>
     <a class="button secondary" href="{{ url_for('add_expense') }}">+ Add expense</a>

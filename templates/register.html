@@ -1,15 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Create account{% endblock %}
 {% block auth %}
-<h1>Create an account.</h1>
-<p class="muted auth-description">Start keeping track of your spending.</p>
+<h1>Create an account</h1>
 {% if error %}<div role="alert" class="flash error">{{ error }}</div>{% endif %}
 <form method="post" class="auth-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="field"><label for="username">Username</label><input id="username" name="username" value="{{ username }}" autocomplete="username" minlength="4" maxlength="80" placeholder="Choose a username" required></div>
     <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></div>
     <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Repeat your password" required></div>
-    <button class="button primary full" type="submit">Create account <span aria-hidden="true">→</span></button>
+    <button class="button primary full" type="submit">Create account</button>
 </form>
 <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
 {% endblock %}

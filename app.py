@@ -183,18 +183,13 @@ def register_routes(app):
             for i, amount in enumerate(weeks)
         ]
         breakdown = []
-        angle = 0.0
-        gradient = []
         for category, amount in sorted(totals.items(), key=lambda item: -item[1]):
             color = CATEGORIES.get(category, ("#90989d", "shapes"))[0]
-            next_angle = angle + 100 * amount / total
-            gradient.append(f"{color} {angle:.4f}% {next_angle:.4f}%")
             breakdown.append(dict(name=category, amount=amount, percent=round(100 * amount / total), color=color))
-            angle = next_angle
         return render_template(
             "home.html", month=month, month_label=start.strftime("%B %Y"),
             total=total, count=len(rows), average=(total + len(rows)//2)//len(rows) if rows else 0,
-            breakdown=breakdown, gradient=", ".join(gradient), bars=bars, expenses=rows[:6],
+            breakdown=breakdown, bars=bars, expenses=rows[:6],
         )
 
     @app.get("/expenses")

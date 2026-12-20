@@ -2,11 +2,11 @@
 {% block title %}All expenses{% endblock %}
 {% block content %}
 <header class="page-heading">
-    <div><p class="eyebrow">Your spending</p><h1>All expenses</h1><p class="muted">Find, edit, and manage your expenses.</p></div>
+    <div><h1>All expenses</h1></div>
     <a class="button primary" href="{{ url_for('add_expense') }}"><span aria-hidden="true">+</span> Add expense</a>
 </header>
 <section class="panel transactions-panel all-expenses">
-    <div class="panel-heading"><div><h2>Expense history</h2><p class="muted">{{ page.total }} result{{ '' if page.total == 1 else 's' }}</p></div><div class="filter-total"><small>Filtered total</small><strong>{{ total|money }}</strong></div></div>
+    <div class="panel-heading"><div><p class="result-count">{{ page.total }} result{{ '' if page.total == 1 else 's' }}</p></div><div class="filter-total"><small>Filtered total</small><strong>{{ total|money }}</strong></div></div>
     <form method="get" class="filters">
         <div class="field search-field"><label for="search">Search</label><input id="search" name="q" placeholder="Search expenses…" value="{{ search }}" maxlength="100"></div>
         <div class="field"><label for="category">Category</label><select name="category" id="category"><option value="">All categories</option>{% for name in categories %}<option {{ 'selected' if name == category }}>{{ name }}</option>{% endfor %}</select></div>

@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f6f2">
+    <meta name="theme-color" content="#f8fafc">
     <title>{% block title %}Overview{% endblock %} · Expense Tracker</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 {% macro category_icon(name) -%}
 {% set color, icon = categories.get(name, categories['Miscellaneous']) %}
 <span class="category-avatar" style="--category-color:{{ color }}" aria-hidden="true">
@@ -19,8 +20,8 @@
 {%- endmacro %}
 {% macro brand() %}
 <a class="brand" href="{{ url_for('index') if current_user.is_authenticated else url_for('login') }}">
-    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span>expense<span class="brand-accent">.</span><small>TRACKER</small></span>
+    <span class="brand-mark" aria-hidden="true">₹</span>
+    <span>Expense Tracker</span>
 </a>
 {% endmacro %}
 {% macro messages() %}
@@ -30,46 +31,35 @@
 {% endmacro %}
 {% if current_user.is_authenticated %}
 <div class="layout">
-    <aside class="sidebar">
+    <header class="site-header"><div class="header-inner">
         {{ brand() }}
         <nav aria-label="Main navigation" class="navigation">
             <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if request.endpoint == 'index' }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>
-                <span class="nav-icon grid-icon" aria-hidden="true"></span> Overview
+                Overview
             </a>
-            <a href="{{ url_for('expenses') }}" class="nav-link {{ 'active' if request.endpoint in ['expenses', 'update'] }}" {% if request.endpoint == 'expenses' %}aria-current="page"{% endif %}>
-                <span class="nav-icon list-icon" aria-hidden="true"></span> All expenses
-            </a>
-            <a href="{{ url_for('add_expense') }}" class="nav-link {{ 'active' if request.endpoint == 'add_expense' }}" {% if request.endpoint == 'add_expense' %}aria-current="page"{% endif %}>
-                <span class="nav-icon plus-icon" aria-hidden="true"></span> Add expense
+            <a href="{{ url_for('expenses') }}" class="nav-link {{ 'active' if request.endpoint in ['expenses', 'update', 'add_expense'] }}" {% if request.endpoint == 'expenses' %}aria-current="page"{% endif %}>
+                All expenses
             </a>
         </nav>
         <div class="profile">
             <span class="avatar">{{ current_user.username[:1]|upper }}</span>
-            <div class="profile-name"><strong>{{ current_user.username }}</strong><small>Personal account</small></div>
+            <span class="profile-name">{{ current_user.username }}</span>
             <form action="{{ url_for('logout') }}" method="post">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="logout" title="Sign out" aria-label="Sign out" type="submit">↗</button>
+                <button class="logout" title="Sign out" aria-label="Sign out" type="submit">Sign out</button>
             </form>
         </div>
-    </aside>
+    </div></header>
     <main id="main" class="main">
         {{ messages() }}
         {% block content %}{% endblock %}
     </main>
 </div>
 {% else %}
-<main class="auth-layout">
-    <div class="auth-side">
-        {{ brand() }}
-        <div class="auth-intro">
-            <span class="auth-line"></span>
-            <h1>Track your<br><em>expenses.</em></h1>
-            <p>Add, categorize, and review your spending in one place.</p>
-        </div>
-        <div class="auth-decoration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </div>
+<main id="main" class="auth-layout">
     <section class="auth-main">
         <div class="auth-box">
+            {{ brand() }}
             {{ messages() }}
             {% block auth %}{% endblock %}
         </div>

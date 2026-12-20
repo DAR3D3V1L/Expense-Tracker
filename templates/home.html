@@ -3,9 +3,8 @@
 {% block content %}
 <header class="page-heading">
     <div>
-        <p class="eyebrow">Your dashboard</p>
         <h1>Overview</h1>
-        <p class="muted">Keep track of your everyday spending.</p>
+
     </div>
     <div class="heading-actions">
         <form method="get" class="month-form">
@@ -17,27 +16,27 @@
     </div>
 </header>
 <section class="metrics" aria-label="Summary for {{ month_label }}">
-    <article class="metric hero-metric">
-        <div class="metric-label">Total spent <span class="metric-icon" aria-hidden="true">₹</span></div>
+    <article class="metric">
+        <div class="metric-label">Total spent</div>
         <strong class="metric-value">{{ total|money }}</strong>
-        <p>{{ month_label }}</p>
+        
     </article>
     <article class="metric">
-        <div class="metric-label">Transactions <span class="metric-icon" aria-hidden="true">≡</span></div>
+        <div class="metric-label">Transactions</div>
         <strong class="metric-value">{{ count }}</strong>
-        <p>{{ 'Expense recorded' if count == 1 else 'Expenses recorded' }} this month</p>
+        
     </article>
     <article class="metric">
-        <div class="metric-label">Average expense <span class="metric-icon" aria-hidden="true">↗</span></div>
+        <div class="metric-label">Average expense</div>
         <strong class="metric-value">{{ average|money }}</strong>
-        <p>Per transaction</p>
+        
     </article>
 </section>
 <section class="charts" aria-label="Spending insights">
     <article class="panel trend-panel">
-        <div class="panel-heading"><div><h2>Spending activity</h2><p class="muted">{{ month_label }} · by week</p></div><span class="legend-key"><i></i> Expenses</span></div>
+        <div class="panel-heading"><div><h2>Spending activity</h2><p class="muted">Totals by date range · {{ month_label }}</p></div></div>
         {% if count %}
-        <div class="bar-chart" role="group" aria-label="Spending by days of the month">
+        <div class="bar-chart" role="group" aria-label="Expense totals for seven-day intervals of the month">
             {% for bar in bars %}
             <div class="bar-item">
                 <span class="bar-amount">{{ bar.amount|money }}</span>
@@ -49,24 +48,31 @@
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-chart"><div class="ghost-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>No spending recorded this month.</p></div>
+        <div class="empty-chart"><p>No spending recorded this month.</p></div>
         {% endif %}
     </article>
     <article class="panel breakdown-panel">
-        <div class="panel-heading"><div><h2>By category</h2><p class="muted">Where your money went</p></div></div>
+        <div class="panel-heading"><div><h2>Spending by category</h2></div></div>
         {% if breakdown %}
-        <div class="donut-layout">
-            <div class="donut" style="--segments: {{ gradient }}" role="img" aria-label="Spending breakdown; values listed below">
-                <div class="donut-center"><small>Total spent</small><strong>{{ total|money }}</strong></div>
-            </div>
-            <ul class="breakdown-list">
-                {% for item in breakdown %}
-                <li>{{ category_icon(item.name) }}<span class="category-name">{{ item.name }}</span><strong>{{ item.percent }}%</strong><span class="sr-only">, {{ item.amount|money }}</span></li>
-                {% endfor %}
-            </ul>
-        </div>
+        <ul class="breakdown-list">
+            {% for item in breakdown %}
+            <li>
+                {{ category_icon(item.name) }}
+                <div class="category-detail">
+                    <div class="category-summary">
+                        <span>{{ item.name }}</span>
+                        <strong>{{ item.amount|money }}</strong>
+                    </div>
+                    <div class="category-share">
+                        <div class="category-track" aria-hidden="true"><span style="--category-color:{{ item.color }};--share:{{ item.percent }}%"></span></div>
+                        <span>{{ item.percent }}%</span>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
         {% else %}
-        <div class="empty-chart"><div class="empty-donut" aria-hidden="true"></div><p>Your categories will appear here.</p></div>
+        <div class="empty-chart"><p>No spending recorded this month.</p></div>
         {% endif %}
     </article>
 </section>

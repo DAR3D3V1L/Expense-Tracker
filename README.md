@@ -4,7 +4,7 @@ A personal expense tracker built with Flask and SQLite. Record purchases in Indi
 
 [Quick start](#quick-start) · [Screenshots](#screenshots) · [Data and privacy](#data-and-privacy) · [Tests](#tests)
 
-![November overview showing weekly spending, category shares and recent expenses](docs/screenshots/dashboard.png)
+![November overview showing weekly spending, category totals and recent expenses](docs/screenshots/dashboard.png)
 
 ## Quick start
 
@@ -38,6 +38,10 @@ Enter a description and amount, choose one of 12 categories, then set the purcha
 <td width="27%"><img src="docs/screenshots/mobile.png" alt="Mobile expense form with a two-column category picker"></td>
 </tr>
 </table>
+
+### Sign in
+
+<img src="docs/screenshots/login.png" alt="Sign-in form" width="720">
 
 ### Review spending
 
